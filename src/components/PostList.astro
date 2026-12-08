@@ -1,19 +1,17 @@
 ---
-import { CATEGORIES } from '../consts';
-import { categoryOf, type Post, postUrl } from '../utils';
+import { type Post, postUrl } from '../utils';
 import FormattedDate from './FormattedDate.astro';
 
 interface Props {
 	posts: Post[];
-	showCategory?: boolean;
 }
 
-const { posts, showCategory = false } = Astro.props;
+const { posts } = Astro.props;
 ---
 
 {
 	posts.length === 0 ? (
-		<p class="empty">还没有内容，写下第一篇吧。</p>
+		<p class="empty">还没有内容。在对应板块的文件夹里新建 .md 文件即可添加。</p>
 	) : (
 		<ul>
 			{posts.map((post) => (
@@ -21,7 +19,6 @@ const { posts, showCategory = false } = Astro.props;
 					<a href={postUrl(post)}>{post.data.title}</a>
 					<div class="meta">
 						<FormattedDate date={post.data.pubDate} />
-						{showCategory && <span> · {CATEGORIES[categoryOf(post)].label}</span>}
 					</div>
 					{post.data.description && <p class="desc">{post.data.description}</p>}
 				</li>

@@ -1,0 +1,95 @@
+---
+import { SECTIONS, SECTION_KEYS } from '../consts';
+import { getPosts, postUrl, sectionOf, url } from '../utils';
+
+const posts = await getPosts();
+const grouped = Object.fromEntries(
+	SECTION_KEYS.map((k) => [k, posts.filter((p) => sectionOf(p) === k)]),
+);
+
+// 当前站内路径（去掉 base 前缀），用于高亮当前板块/文章。
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const raw = Astro.url.pathname.replace(/\/$/, '');
+const current = base && raw.startsWith(base) ? raw.slice(base.length) || '/' : raw || '/';
+---
+
+<aside class="sidebar">
+	<div class="sidebar-title">目录</div>
+	{SECTION_KEYS.map((key) => {
+		const sectionActive = current === `/${key}` || current.startsWith(`/${key}/`);
+		return (
+			<div class="group">
+				<a class:list={['group-title', { active: sectionActive }]} href={url(`/${key}/`)}>
+					{SECTIONS[key].label}
+				</a>
+				{
+					grouped[key].length > 0 && (
+						<ul>
+							{grouped[key].map((post) => (
+								<li>
+									<a
+										class:list={['item', { active: current === `/${post.id}` }]}
+										href={postUrl(post)}
+									>
+										{post.data.title}
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</div>
+		);
+	})}
+</aside>
+
+<style>
+	.sidebar {
+		font-size: 0.95em;
+	}
+	.sidebar-title {
+		font-weight: 700;
+		color: rgb(var(--gray));
+		margin: 0 0 0.6em 0.2em;
+		font-size: 0.85em;
+		letter-spacing: 0.05em;
+	}
+	.group {
+		margin-bottom: 1.2em;
+	}
+	.group-title {
+		display: block;
+		font-weight: 700;
+		color: rgb(var(--black));
+		text-decoration: none;
+		padding: 0.3em 0.5em;
+		border-radius: 6px;
+	}
+	.group-title:hover {
+		color: var(--accent);
+	}
+	.group-title.active {
+		color: var(--accent);
+	}
+	ul {
+		list-style: none;
+		margin: 0.2em 0 0;
+		padding: 0 0 0 0.6em;
+	}
+	.item {
+		display: block;
+		color: rgb(var(--gray-dark));
+		text-decoration: none;
+		padding: 0.25em 0.5em;
+		border-radius: 6px;
+		border-left: 2px solid transparent;
+	}
+	.item:hover {
+		color: var(--accent);
+	}
+	.item.active {
+		color: var(--accent);
+		border-left-color: var(--accent);
+		font-weight: 700;
+	}
+</style>

@@ -6,21 +6,21 @@
 
 ```
 src/
-├── consts.ts                 # 网站名称、作者、栏目配置（先改这里）
+├── consts.ts                 # 网站名称、作者、左侧目录板块（先改这里）
 ├── content/posts/
-│   ├── logs/                 # 学习日志
-│   ├── notes/                # 知识笔记
-│   ├── projects/             # 项目实践
-│   └── resources/            # 资源清单
+│   ├── overview/             # 概述
+│   ├── hardware/             # 硬件
+│   ├── compute/              # 编程与计算架构
+│   └── inference/            # 推理系统
 ├── pages/about.md            # “关于”页面
 └── styles/global.css         # 全站样式
-templates/log-template.md     # 写日志时复制这个模板
+templates/log-template.md     # 写文章可参考的模板
 .github/workflows/deploy.yml  # 自动部署到 GitHub Pages
 ```
 
 ## 写一篇新文章
 
-1. 在 `src/content/posts/<栏目>/` 下新建一个 `.md` 文件，文件名就是网址，例如 `notes/transformer.md` → `/notes/transformer/`。
+1. 在 `src/content/posts/<板块>/` 下新建一个 `.md` 文件，文件名就是网址，例如 `overview/transformer.md` → `/overview/transformer/`。
 2. 文件开头写上信息头：
 
    ```markdown

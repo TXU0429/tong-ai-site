@@ -1,8 +1,8 @@
 ---
 import FormattedDate from '../components/FormattedDate.astro';
-import { type Category, CATEGORIES } from '../consts';
+import { type Section, SECTIONS } from '../consts';
 import { url } from '../utils';
-import BaseLayout from './BaseLayout.astro';
+import DocsLayout from './DocsLayout.astro';
 
 interface Props {
 	title: string;
@@ -10,23 +10,23 @@ interface Props {
 	pubDate?: Date;
 	updatedDate?: Date;
 	tags?: string[];
-	category?: Category;
+	section?: Section;
 }
 
 // 直接用 layout: 引用本布局的 .md 页面（如 about.md）会把数据放在 frontmatter 里。
 const props = (Astro.props as Props & { frontmatter?: Props }).frontmatter ?? Astro.props;
-const { title, description, tags = [], category } = props;
+const { title, description, tags = [], section } = props;
 const pubDate = props.pubDate ? new Date(props.pubDate) : undefined;
 const updatedDate = props.updatedDate ? new Date(props.updatedDate) : undefined;
 ---
 
-<BaseLayout title={title} description={description}>
+<DocsLayout title={title} description={description}>
 	<article class="prose">
 		<div class="title">
 			{
-				category && (
-					<a class="crumb" href={url(`/${category}/`)}>
-						← {CATEGORIES[category].label}
+				section && (
+					<a class="crumb" href={url(`/${section}/`)}>
+						← {SECTIONS[section].label}
 					</a>
 				)
 			}
@@ -46,7 +46,7 @@ const updatedDate = props.updatedDate ? new Date(props.updatedDate) : undefined;
 		</div>
 		<slot />
 	</article>
-</BaseLayout>
+</DocsLayout>
 
 <style>
 	.title {

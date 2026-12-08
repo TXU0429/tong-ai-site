@@ -1,17 +1,17 @@
-// 全站配置：改这里就能改网站名称、作者和栏目。
+// 全站配置：改这里就能改网站名称、作者和左侧目录结构。
 
 export const SITE_TITLE = '我的 AI 学习笔记';
-export const SITE_DESCRIPTION = '记录我学习人工智能的过程：日志、笔记、项目和资源。';
+export const SITE_DESCRIPTION = '记录我学习人工智能的过程。';
 export const AUTHOR = '你的名字';
 export const GITHUB_URL = 'https://github.com/';
 
-// 四个栏目。key 对应 src/content/posts/ 下的子文件夹名，也是网址路径。
-export const CATEGORIES = {
-	logs: { label: '学习日志', description: '按日期记录每天学了什么、卡在哪里、怎么解决的。' },
-	notes: { label: '知识笔记', description: '按主题整理的知识点：机器学习、深度学习、大模型等。' },
-	projects: { label: '项目实践', description: '动手做的小项目，附代码和复盘。' },
-	resources: { label: '资源清单', description: '看过的课程、书、论文和文章，附简评。' },
+// 左侧目录的几大块。key 对应 src/content/posts/ 下的子文件夹名，也是网址路径。
+export const SECTIONS = {
+	overview: { label: '概述', description: '关于这个网站、学习路线和常用资源。' },
+	hardware: { label: '硬件', description: 'GPU、显存、算力、互联等硬件基础。' },
+	compute: { label: '编程与计算架构', description: 'CUDA、算子实现、并行计算与编程模型。' },
+	inference: { label: '推理系统', description: '推理优化、部署与推理框架。' },
 } as const;
 
-export type Category = keyof typeof CATEGORIES;
-export const CATEGORY_KEYS = Object.keys(CATEGORIES) as Category[];
+export type Section = keyof typeof SECTIONS;
+export const SECTION_KEYS = Object.keys(SECTIONS) as Section[];

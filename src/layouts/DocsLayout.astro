@@ -1,0 +1,72 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Sidebar from '../components/Sidebar.astro';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={title} description={description} />
+	</head>
+	<body>
+		<Header />
+		<div class="layout">
+			<div class="side">
+				<Sidebar />
+			</div>
+			<main class="content">
+				<slot />
+			</main>
+		</div>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.layout {
+		display: flex;
+		gap: 2em;
+		max-width: 1080px;
+		margin: 0 auto;
+		padding: 1em 1em 2em;
+		align-items: flex-start;
+	}
+	.side {
+		width: 240px;
+		flex-shrink: 0;
+		position: sticky;
+		top: 1em;
+		max-height: calc(100vh - 2em);
+		overflow-y: auto;
+		padding: 1em 0.5em 1em 0;
+	}
+	.content {
+		flex: 1;
+		min-width: 0;
+		max-width: 720px;
+	}
+	@media (max-width: 768px) {
+		.layout {
+			flex-direction: column;
+			gap: 0;
+		}
+		.side {
+			width: 100%;
+			position: static;
+			max-height: none;
+			border-bottom: 1px solid rgb(var(--gray-light));
+		}
+		.content {
+			max-width: 100%;
+		}
+	}
+</style>

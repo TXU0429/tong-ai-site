@@ -1,9 +1,9 @@
 ---
 import { render } from 'astro:content';
 import PostLayout from '../layouts/PostLayout.astro';
-import { categoryOf, getPosts, type Post } from '../utils';
+import { getPosts, sectionOf, type Post } from '../utils';
 
-// 每篇文章的网址就是它在 src/content/posts/ 下的路径，例如 /logs/2026-12-08-start/
+// 每篇文章的网址就是它在 src/content/posts/ 下的路径，例如 /overview/start/
 export async function getStaticPaths() {
 	const posts = await getPosts();
 	return posts.map((post) => ({ params: { slug: post.id }, props: post }));
@@ -15,6 +15,6 @@ const post = Astro.props;
 const { Content } = await render(post);
 ---
 
-<PostLayout {...post.data} category={categoryOf(post)}>
+<PostLayout {...post.data} section={sectionOf(post)}>
 	<Content />
 </PostLayout>
