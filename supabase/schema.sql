@@ -18,6 +18,10 @@ create index if not exists annotations_page_path_idx
 
 alter table public.annotations enable row level security;
 
+-- 给角色授予表级权限（否则即使有 RLS 策略，anon/authenticated 也读不到表）
+grant select on public.annotations to anon;
+grant select, insert, update, delete on public.annotations to authenticated;
+
 -- 所有访客都能看
 create policy "annotations_public_read"
   on public.annotations for select
