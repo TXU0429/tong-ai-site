@@ -52,7 +52,6 @@ export function initAnnotations(opts: Options): void {
 	let user: User | null = null;
 	let pending: PendingSelection | null = null;
 	let annotations: AnnotationRow[] = [];
-	let authMode: 'login' | 'signup' = 'login';
 
 	function escapeHtml(s: string): string {
 		return s.replace(
@@ -138,35 +137,30 @@ export function initAnnotations(opts: Options): void {
 	}
 
 	// ---------- 面板渲染 ----------
+	function displayName(u: User): string {
+		const meta = (u.user_metadata || {}) as Record<string, unknown>;
+		const n = meta.user_name ?? meta.full_name ?? meta.preferred_username ?? meta.name;
+		if (typeof n === 'string' && n.trim()) return n.trim();
+		return (u.email || '').split('@')[0] || '已登录';
+	}
+
 	function renderAuth(): void {
 		if (!authEl) return;
 		if (user) {
-			const name = (user.email || '').split('@')[0] || '已登录';
 			authEl.innerHTML = `
 				<div class="annotations-user">
-					<span>已登录：${escapeHtml(name)}</span>
+					<span>已登录：${escapeHtml(displayName(user))}</span>
 					<button type="button" id="annotations-logout" class="annotations-link">退出</button>
 				</div>`;
 			document.getElementById('annotations-logout')?.addEventListener('click', onLogout);
 		} else {
 			authEl.innerHTML = `
-				<div class="annotations-auth-tabs">
-					<button type="button" data-mode="login" class="${authMode === 'login' ? 'active' : ''}">登录</button>
-					<button type="button" data-mode="signup" class="${authMode === 'signup' ? 'active' : ''}">注册</button>
-				</div>
-				<form id="annotations-auth-form" class="annotations-auth-form">
-					<input id="annotations-email" type="email" placeholder="邮箱" autocomplete="email" required />
-					<input id="annotations-password" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password" required />
-					<button type="submit" class="annotations-btn">${authMode === 'login' ? '登录' : '注册并登录'}</button>
-					<p class="annotations-hint" id="annotations-auth-error"></p>
-				</form>`;
-			document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
-				b.addEventListener('click', () => {
-					authMode = b.dataset.mode === 'signup' ? 'signup' : 'login';
-					renderAuth();
-				}),
-			);
-			document.getElementById('annotations-auth-form')?.addEventListener('submit', onAuthSubmit);
+				<button type="button" id="annotations-github-login" class="annotations-btn annotations-github">
+					<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+					用 GitHub 登录
+				</button>
+				<p class="annotations-hint">登录后即可留言，不会拿到你的 GitHub 密码。</p>`;
+			document.getElementById('annotations-github-login')?.addEventListener('click', onGitHubLogin);
 		}
 	}
 
@@ -237,28 +231,14 @@ export function initAnnotations(opts: Options): void {
 		renderHighlights();
 	}
 
-	// ---------- 登录 ----------
-	async function onAuthSubmit(e: Event): Promise<void> {
-		e.preventDefault();
-		const email = (document.getElementById('annotations-email') as HTMLInputElement).value.trim();
-		const password = (document.getElementById('annotations-password') as HTMLInputElement).value;
-		const errEl = document.getElementById('annotations-auth-error');
-		if (!email || password.length < 6) {
-			if (errEl) errEl.textContent = '请填写邮箱，密码至少 6 位。';
-			return;
-		}
-		const result =
-			authMode === 'login'
-				? await supabase.auth.signInWithPassword({ email, password })
-				: await supabase.auth.signUp({ email, password });
-		if (result.error) {
-			if (errEl) errEl.textContent = result.error.message;
-			return;
-		}
-		// signUp 在关闭邮箱确认时直接返回 session；否则提示查收邮件。
-		if (!result.data.session) {
-			if (errEl) errEl.textContent = '注册成功，请查收确认邮件后再登录。';
-			return;
+	// ---------- 登录（GitHub OAuth）----------
+	async function onGitHubLogin(): Promise<void> {
+		const { error } = await supabase.auth.signInWithOAuth({
+			provider: 'github',
+			options: { redirectTo: window.location.href },
+		});
+		if (error) {
+			console.error('GitHub 登录失败:', error.message);
 		}
 	}
 
@@ -272,7 +252,7 @@ export function initAnnotations(opts: Options): void {
 		const textarea = document.getElementById('annotations-body') as HTMLTextAreaElement | null;
 		const body = textarea?.value.trim();
 		if (!body) return;
-		const authorName = (user.email || '').split('@')[0] || '匿名';
+		const authorName = displayName(user);
 		const { error } = await supabase.from('annotations').insert({
 			page_path: pagePath,
 			quote: pending.quote,
