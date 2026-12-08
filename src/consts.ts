@@ -1,6 +1,6 @@
 // 全站配置：改这里就能改网站名称、作者和左侧目录结构。
 
-export const SITE_TITLE = '我的 AI 学习笔记';
+export const SITE_TITLE = '徐瞳的AI学习笔记';
 export const SITE_DESCRIPTION = '记录我学习人工智能的过程。';
 export const AUTHOR = '你的名字';
 export const GITHUB_URL = 'https://github.com/';
