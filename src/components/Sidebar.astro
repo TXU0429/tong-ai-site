@@ -1,13 +1,18 @@
 ---
 import { SECTIONS, SECTION_KEYS } from '../consts';
-import { getPosts, postUrl, sectionOf, url } from '../utils';
+import { getPosts, postUrl, sectionOf, subsectionKeys, subsectionLabel, subsectionOf, url } from '../utils';
 
 const posts = await getPosts();
-const grouped = Object.fromEntries(
-	SECTION_KEYS.map((k) => [k, posts.filter((p) => sectionOf(p) === k)]),
-);
 
-// 当前站内路径（去掉 base 前缀），用于高亮当前板块/文章。
+// 按板块分组
+const bySection = new Map<string, typeof posts>();
+for (const p of posts) {
+	const s = sectionOf(p);
+	if (!bySection.has(s)) bySection.set(s, []);
+	bySection.get(s)!.push(p);
+}
+
+// 当前站内路径（去掉 base 前缀），用于高亮。
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const raw = Astro.url.pathname.replace(/\/$/, '');
 const current = base && raw.startsWith(base) ? raw.slice(base.length) || '/' : raw || '/';
@@ -15,32 +20,69 @@ const current = base && raw.startsWith(base) ? raw.slice(base.length) || '/' : r
 
 <aside class="sidebar">
 	<div class="sidebar-title">目录</div>
-	{SECTION_KEYS.map((key) => {
-		const sectionActive = current === `/${key}` || current.startsWith(`/${key}/`);
-		return (
-			<div class="group">
-				<a class:list={['group-title', { active: sectionActive }]} href={url(`/${key}/`)}>
-					{SECTIONS[key].label}
-				</a>
-				{
-					grouped[key].length > 0 && (
-						<ul>
-							{grouped[key].map((post) => (
-								<li>
-									<a
-										class:list={['item', { active: current === `/${post.id}` }]}
-										href={postUrl(post)}
-									>
-										{post.data.title}
-									</a>
-								</li>
-							))}
-						</ul>
-					)
+	{
+		SECTION_KEYS.map((key) => {
+			const sectionPosts = bySection.get(key) ?? [];
+			const direct = sectionPosts.filter((p) => subsectionOf(p) === null);
+
+			const subs = new Map<string, typeof posts>();
+			for (const p of sectionPosts) {
+				const sub = subsectionOf(p);
+				if (sub) {
+					if (!subs.has(sub)) subs.set(sub, []);
+					subs.get(sub)!.push(p);
 				}
-			</div>
-		);
-	})}
+			}
+			const configOrder = subsectionKeys(key);
+			const actualSubs = Array.from(subs.keys());
+			const subKeys = [...configOrder, ...actualSubs.filter((s) => !configOrder.includes(s))];
+
+			const sectionActive = current === `/${key}` || current.startsWith(`/${key}/`);
+			return (
+				<div class="group">
+					<a class:list={['group-title', { active: sectionActive }]} href={url(`/${key}/`)}>
+						{SECTIONS[key].label}
+					</a>
+					{
+						direct.length > 0 && (
+							<ul>
+								{direct.map((post) => (
+									<li>
+										<a class:list={['item', { active: current === `/${post.id}` }]} href={postUrl(post)}>
+											{post.data.title}
+										</a>
+									</li>
+								))}
+							</ul>
+						)
+					}
+					{
+						subKeys.map((sub) => {
+							const articles = subs.get(sub) ?? [];
+							return (
+								<div class="subgroup">
+									<div class="subgroup-title">{subsectionLabel(key, sub)}</div>
+									{
+										articles.length > 0 && (
+											<ul>
+												{articles.map((post) => (
+													<li>
+														<a class:list={['item', { active: current === `/${post.id}` }]} href={postUrl(post)}>
+															{post.data.title}
+														</a>
+													</li>
+												))}
+											</ul>
+										)
+									}
+								</div>
+							);
+						})
+					}
+				</div>
+			);
+		})
+	}
 </aside>
 
 <style>
@@ -71,10 +113,23 @@ const current = base && raw.startsWith(base) ? raw.slice(base.length) || '/' : r
 	.group-title.active {
 		color: var(--accent);
 	}
+	.subgroup {
+		margin-top: 0.3em;
+	}
+	.subgroup-title {
+		font-size: 0.82em;
+		font-weight: 700;
+		color: rgb(var(--gray));
+		padding: 0.3em 0.5em 0.1em;
+		text-transform: none;
+	}
 	ul {
 		list-style: none;
 		margin: 0.2em 0 0;
 		padding: 0 0 0 0.6em;
+	}
+	.subgroup ul {
+		padding-left: 0.8em;
 	}
 	.item {
 		display: block;

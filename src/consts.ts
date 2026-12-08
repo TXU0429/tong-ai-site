@@ -9,12 +9,36 @@ export const GITHUB_URL = 'https://github.com/';
 export const SUPABASE_URL = 'https://jglxqujqwgljjhxvmkwu.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_wEznHnEHKHTBjbhIpsBVag_7cPOAzIN';
 
-// 左侧目录的几大块。key 对应 src/content/posts/ 下的子文件夹名，也是网址路径。
+// 左侧目录结构：
+// - 顶层是「板块」(section)，key 对应 src/content/posts/ 下的文件夹名。
+// - 每个板块里可以有「子目录」(subsections)：key 是子文件夹名，值是显示的中文名。
+// - 文章两种放法：
+//     1) 直接放在板块下：src/content/posts/hardware/gpu.md
+//     2) 放在子目录下：src/content/posts/hardware/gpu/basics.md
+//   想加子目录，就在某个板块的 subsections 里加一行 "文件夹名: '显示名'"。
 export const SECTIONS = {
-	overview: { label: '概述', description: '关于这个网站、学习路线和常用资源。' },
-	hardware: { label: '硬件', description: 'GPU、显存、算力、互联等硬件基础。' },
-	compute: { label: '编程与计算架构', description: 'CUDA、算子实现、并行计算与编程模型。' },
-	inference: { label: '推理系统', description: '推理优化、部署与推理框架。' },
+	overview: {
+		label: '概述',
+		description: '关于这个网站、学习路线和常用资源。',
+		subsections: {},
+	},
+	hardware: {
+		label: '硬件',
+		description: 'GPU、显存、算力、互联等硬件基础。',
+		subsections: {
+			gpu: 'GPU',
+		},
+	},
+	compute: {
+		label: '编程与计算架构',
+		description: 'CUDA、算子实现、并行计算与编程模型。',
+		subsections: {},
+	},
+	inference: {
+		label: '推理系统',
+		description: '推理优化、部署与推理框架。',
+		subsections: {},
+	},
 } as const;
 
 export type Section = keyof typeof SECTIONS;

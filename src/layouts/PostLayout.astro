@@ -1,7 +1,7 @@
 ---
 import FormattedDate from '../components/FormattedDate.astro';
 import { type Section, SECTIONS } from '../consts';
-import { url } from '../utils';
+import { subsectionLabel, url } from '../utils';
 import DocsLayout from './DocsLayout.astro';
 
 interface Props {
@@ -11,11 +11,12 @@ interface Props {
 	updatedDate?: Date;
 	tags?: string[];
 	section?: Section;
+	subsection?: string | null;
 }
 
 // 直接用 layout: 引用本布局的 .md 页面（如 about.md）会把数据放在 frontmatter 里。
 const props = (Astro.props as Props & { frontmatter?: Props }).frontmatter ?? Astro.props;
-const { title, description, tags = [], section } = props;
+const { title, description, tags = [], section, subsection } = props;
 const pubDate = props.pubDate ? new Date(props.pubDate) : undefined;
 const updatedDate = props.updatedDate ? new Date(props.updatedDate) : undefined;
 ---
@@ -27,6 +28,7 @@ const updatedDate = props.updatedDate ? new Date(props.updatedDate) : undefined;
 				section && (
 					<a class="crumb" href={url(`/${section}/`)}>
 						← {SECTIONS[section].label}
+						{subsection ? ` / ${subsectionLabel(section, subsection)}` : ''}
 					</a>
 				)
 			}

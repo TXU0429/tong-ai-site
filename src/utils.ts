@@ -1,5 +1,5 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
-import { type Section, SECTION_KEYS } from './consts';
+import { type Section, SECTION_KEYS, SECTIONS } from './consts';
 
 export type Post = CollectionEntry<'posts'>;
 
@@ -10,7 +10,7 @@ export function url(path = '/'): string {
 	return `${base}${clean}`;
 }
 
-/** 文章 id 形如 "overview/start"，第一段就是所属板块。 */
+/** 文章 id 形如 "hardware/gpu/basics"，第一段就是所属板块。 */
 export function sectionOf(post: Post): Section {
 	const key = post.id.split('/')[0];
 	if (!SECTION_KEYS.includes(key as Section)) {
@@ -19,6 +19,23 @@ export function sectionOf(post: Post): Section {
 		);
 	}
 	return key as Section;
+}
+
+/** 文章的子目录（id 第二段），如 "hardware/gpu/basics" → "gpu"；没有子目录时为 null。 */
+export function subsectionOf(post: Post): string | null {
+	const seg = post.id.split('/');
+	return seg.length >= 3 ? seg[1] : null;
+}
+
+/** 某板块配置里声明的子目录 key（保持书写顺序）。 */
+export function subsectionKeys(section: Section): string[] {
+	return Object.keys(SECTIONS[section].subsections as unknown as Record<string, string>);
+}
+
+/** 子目录显示名；未在 consts.ts 配置时回退为文件夹名。 */
+export function subsectionLabel(section: Section, slug: string): string {
+	const subs = SECTIONS[section].subsections as unknown as Record<string, string>;
+	return subs[slug] || slug;
 }
 
 export function postUrl(post: Post): string {
