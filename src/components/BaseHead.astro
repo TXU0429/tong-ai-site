@@ -1,0 +1,36 @@
+---
+// 全站样式和数学公式样式都在这里引入，所有页面通过 <BaseHead /> 生效。
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import { SITE_TITLE } from '../consts';
+import { url } from '../utils';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const { title, description = '' } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+<link rel="icon" href={url('/favicon.ico')} />
+<link rel="sitemap" href={url('/sitemap-index.xml')} />
+<link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={url('/rss.xml')} />
+<meta name="generator" content={Astro.generator} />
+
+<Font cssVariable="--font-atkinson" preload />
+
+<link rel="canonical" href={canonicalURL} />
+
+<title>{title === SITE_TITLE ? title : `${title} | ${SITE_TITLE}`}</title>
+<meta name="description" content={description} />
+
+<meta property="og:type" content="website" />
+<meta property="og:url" content={Astro.url} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />

@@ -1,0 +1,49 @@
+# 推送到 main 分支时自动构建并发布到 GitHub Pages。
+# 首次使用前：仓库 Settings → Pages → Build and deployment → Source 选择 "GitHub Actions"。
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read GitHub Pages address
+        id: pages
+        uses: actions/configure-pages@v6
+
+      # 自动适配两种网址：
+      #   https://用户名.github.io/          （仓库名为 用户名.github.io）
+      #   https://用户名.github.io/仓库名/   （其他仓库名）
+      - name: Pass site address to Astro
+        run: |
+          echo "SITE_URL=${{ steps.pages.outputs.origin }}" >> "$GITHUB_ENV"
+          echo "BASE_PATH=${{ steps.pages.outputs.base_path || '/' }}" >> "$GITHUB_ENV"
+
+      - name: Build site
+        uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

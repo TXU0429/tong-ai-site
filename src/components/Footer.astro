@@ -1,0 +1,24 @@
+---
+import { AUTHOR, GITHUB_URL } from '../consts';
+import { url } from '../utils';
+
+const year = new Date().getFullYear();
+---
+
+<footer>
+	&copy; {year} {AUTHOR} ·
+	<a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a> ·
+	<a href={url('/rss.xml')}>RSS 订阅</a>
+</footer>
+<style>
+	footer {
+		padding: 2em 1em 4em 1em;
+		background: linear-gradient(var(--gray-gradient)) no-repeat;
+		color: rgb(var(--gray));
+		text-align: center;
+		font-size: 0.9em;
+	}
+	footer a {
+		color: rgb(var(--gray));
+	}
+</style>

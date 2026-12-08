@@ -1,0 +1,58 @@
+---
+import { CATEGORIES, CATEGORY_KEYS, SITE_TITLE } from '../consts';
+import { url } from '../utils';
+import HeaderLink from './HeaderLink.astro';
+---
+
+<header>
+	<nav>
+		<h2>
+			<a href={url('/')}>{SITE_TITLE}</a>
+		</h2>
+		<div class="internal-links">
+			{CATEGORY_KEYS.map((key) => <HeaderLink href={url(`/${key}/`)}>{CATEGORIES[key].label}</HeaderLink>)}
+			<HeaderLink href={url('/about/')}>关于</HeaderLink>
+		</div>
+	</nav>
+</header>
+<style>
+	header {
+		margin: 0;
+		padding: 0 1em;
+		background: white;
+		box-shadow: 0 2px 8px rgba(var(--black), 5%);
+	}
+	h2 {
+		margin: 0;
+		font-size: 1em;
+	}
+	h2 a {
+		text-decoration: none;
+	}
+	nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		max-width: 960px;
+		margin: 0 auto;
+	}
+	nav a {
+		padding: 1em 0.5em;
+		color: rgb(var(--black));
+		border-bottom: 4px solid transparent;
+		text-decoration: none;
+	}
+	nav :global(a.active) {
+		border-bottom-color: var(--accent);
+	}
+	@media (max-width: 720px) {
+		nav {
+			justify-content: center;
+		}
+		nav a {
+			padding: 0.6em 0.4em;
+			font-size: 0.9em;
+		}
+	}
+</style>

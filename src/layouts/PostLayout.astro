@@ -1,0 +1,67 @@
+---
+import FormattedDate from '../components/FormattedDate.astro';
+import { type Category, CATEGORIES } from '../consts';
+import { url } from '../utils';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+	title: string;
+	description?: string;
+	pubDate?: Date;
+	updatedDate?: Date;
+	tags?: string[];
+	category?: Category;
+}
+
+// 直接用 layout: 引用本布局的 .md 页面（如 about.md）会把数据放在 frontmatter 里。
+const props = (Astro.props as Props & { frontmatter?: Props }).frontmatter ?? Astro.props;
+const { title, description, tags = [], category } = props;
+const pubDate = props.pubDate ? new Date(props.pubDate) : undefined;
+const updatedDate = props.updatedDate ? new Date(props.updatedDate) : undefined;
+---
+
+<BaseLayout title={title} description={description}>
+	<article class="prose">
+		<div class="title">
+			{
+				category && (
+					<a class="crumb" href={url(`/${category}/`)}>
+						← {CATEGORIES[category].label}
+					</a>
+				)
+			}
+			<h1>{title}</h1>
+			<div class="date">
+				{pubDate && <FormattedDate date={pubDate} />}
+				{
+					updatedDate && (
+						<span class="updated">
+							（更新于 <FormattedDate date={updatedDate} />）
+						</span>
+					)
+				}
+			</div>
+			{tags.length > 0 && <div>{tags.map((t) => <span class="tag">{t}</span>)}</div>}
+			<hr />
+		</div>
+		<slot />
+	</article>
+</BaseLayout>
+
+<style>
+	.title {
+		margin-bottom: 1.5em;
+	}
+	.title h1 {
+		margin: 0.2em 0 0.3em;
+	}
+	.crumb {
+		font-size: 0.9em;
+		text-decoration: none;
+	}
+	.date {
+		margin-bottom: 0.5em;
+		color: rgb(var(--gray));
+		font-size: 0.9em;
+	}
+</style>

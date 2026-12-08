@@ -1,0 +1,62 @@
+---
+import { CATEGORIES } from '../consts';
+import { categoryOf, type Post, postUrl } from '../utils';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	posts: Post[];
+	showCategory?: boolean;
+}
+
+const { posts, showCategory = false } = Astro.props;
+---
+
+{
+	posts.length === 0 ? (
+		<p class="empty">还没有内容，写下第一篇吧。</p>
+	) : (
+		<ul>
+			{posts.map((post) => (
+				<li>
+					<a href={postUrl(post)}>{post.data.title}</a>
+					<div class="meta">
+						<FormattedDate date={post.data.pubDate} />
+						{showCategory && <span> · {CATEGORIES[categoryOf(post)].label}</span>}
+					</div>
+					{post.data.description && <p class="desc">{post.data.description}</p>}
+				</li>
+			))}
+		</ul>
+	)
+}
+
+<style>
+	ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	li {
+		padding: 0.8em 0;
+		border-bottom: 1px solid rgb(var(--gray-light));
+	}
+	li a {
+		font-weight: 700;
+		text-decoration: none;
+		color: rgb(var(--black));
+	}
+	li a:hover {
+		color: var(--accent);
+	}
+	.meta {
+		font-size: 0.85em;
+		color: rgb(var(--gray));
+	}
+	.desc {
+		margin: 0.3em 0 0;
+		font-size: 0.95em;
+	}
+	.empty {
+		color: rgb(var(--gray));
+	}
+</style>

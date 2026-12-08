@@ -1,0 +1,77 @@
+---
+import PostList from '../components/PostList.astro';
+import { CATEGORIES, CATEGORY_KEYS, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts, url } from '../utils';
+
+const latest = (await getPosts()).slice(0, 8);
+const counts = Object.fromEntries(
+	await Promise.all(CATEGORY_KEYS.map(async (k) => [k, (await getPosts(k)).length])),
+);
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<section class="intro">
+		<h1>{SITE_TITLE}</h1>
+		<p>{SITE_DESCRIPTION}</p>
+	</section>
+
+	<section class="cards">
+		{
+			CATEGORY_KEYS.map((key) => (
+				<a class="card" href={url(`/${key}/`)}>
+					<strong>{CATEGORIES[key].label}</strong>
+					<span class="count">{counts[key]} 篇</span>
+					<p>{CATEGORIES[key].description}</p>
+				</a>
+			))
+		}
+	</section>
+
+	<section>
+		<h2>最近更新</h2>
+		<PostList posts={latest} showCategory />
+	</section>
+</BaseLayout>
+
+<style>
+	.intro p {
+		color: rgb(var(--gray));
+	}
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1em;
+		margin: 2em 0 3em;
+	}
+	.card {
+		display: block;
+		padding: 1em 1.2em;
+		border-radius: 12px;
+		background: white;
+		box-shadow: 0 2px 8px rgba(var(--black), 8%);
+		text-decoration: none;
+		color: rgb(var(--gray-dark));
+		transition: box-shadow 0.2s;
+	}
+	.card:hover {
+		box-shadow: var(--box-shadow);
+	}
+	.card strong {
+		color: rgb(var(--black));
+	}
+	.count {
+		float: right;
+		font-size: 0.85em;
+		color: rgb(var(--gray));
+	}
+	.card p {
+		margin: 0.4em 0 0;
+		font-size: 0.85em;
+	}
+	@media (max-width: 720px) {
+		.cards {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
