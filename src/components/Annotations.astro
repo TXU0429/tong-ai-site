@@ -168,6 +168,21 @@ const enabled = Boolean(
 	.annotations-github:hover {
 		background: #1b1f23;
 	}
+	.annotations-divider {
+		display: flex;
+		align-items: center;
+		gap: 0.6em;
+		margin: 0.8em 0;
+		color: rgb(var(--gray));
+		font-size: 0.85em;
+	}
+	.annotations-divider::before,
+	.annotations-divider::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: rgb(var(--gray-light));
+	}
 	.annotations-link {
 		border: none;
 		background: none;

@@ -52,6 +52,7 @@ export function initAnnotations(opts: Options): void {
 	let user: User | null = null;
 	let pending: PendingSelection | null = null;
 	let annotations: AnnotationRow[] = [];
+	let authMode: 'login' | 'signup' = 'login';
 
 	function escapeHtml(s: string): string {
 		return s.replace(
@@ -159,8 +160,25 @@ export function initAnnotations(opts: Options): void {
 					<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
 					用 GitHub 登录
 				</button>
-				<p class="annotations-hint">登录后即可留言，不会拿到你的 GitHub 密码。</p>`;
+				<div class="annotations-divider"><span>或</span></div>
+				<div class="annotations-auth-tabs">
+					<button type="button" data-mode="login" class="${authMode === 'login' ? 'active' : ''}">邮箱登录</button>
+					<button type="button" data-mode="signup" class="${authMode === 'signup' ? 'active' : ''}">邮箱注册</button>
+				</div>
+				<form id="annotations-auth-form" class="annotations-auth-form">
+					<input id="annotations-email" type="email" placeholder="邮箱" autocomplete="email" required />
+					<input id="annotations-password" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password" required />
+					<button type="submit" class="annotations-btn">${authMode === 'login' ? '登录' : '注册'}</button>
+					<p class="annotations-hint" id="annotations-auth-error"></p>
+				</form>`;
 			document.getElementById('annotations-github-login')?.addEventListener('click', onGitHubLogin);
+			document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
+				b.addEventListener('click', () => {
+					authMode = b.dataset.mode === 'signup' ? 'signup' : 'login';
+					renderAuth();
+				}),
+			);
+			document.getElementById('annotations-auth-form')?.addEventListener('submit', onAuthSubmit);
 		}
 	}
 
@@ -231,7 +249,34 @@ export function initAnnotations(opts: Options): void {
 		renderHighlights();
 	}
 
-	// ---------- 登录（GitHub OAuth）----------
+	// ---------- 登录 ----------
+	async function onAuthSubmit(e: Event): Promise<void> {
+		e.preventDefault();
+		const emailEl = document.getElementById('annotations-email') as HTMLInputElement | null;
+		const passwordEl = document.getElementById('annotations-password') as HTMLInputElement | null;
+		const errEl = document.getElementById('annotations-auth-error');
+		const email = emailEl?.value.trim() || '';
+		const password = passwordEl?.value || '';
+		if (!email || password.length < 6) {
+			if (errEl) errEl.textContent = '请填写邮箱，密码至少 6 位。';
+			return;
+		}
+		const result =
+			authMode === 'login'
+				? await supabase.auth.signInWithPassword({ email, password })
+				: await supabase.auth.signUp({ email, password });
+		if (result.error) {
+			if (errEl) errEl.textContent = result.error.message;
+			return;
+		}
+		// signUp 在关闭邮箱确认时直接返回 session；否则提示查收邮件。
+		if (!result.data.session) {
+			if (errEl) errEl.textContent = '注册成功，请查收确认邮件后再登录。';
+			return;
+		}
+	}
+
+	// ---------- GitHub OAuth 登录 ----------
 	async function onGitHubLogin(): Promise<void> {
 		const { error } = await supabase.auth.signInWithOAuth({
 			provider: 'github',
