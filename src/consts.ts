@@ -39,6 +39,11 @@ export const SECTIONS = {
 		description: '推理优化、部署与推理框架。',
 		subsections: {},
 	},
+	ontology: {
+		label: '本体论',
+		description: '概念建模、知识表示与知识图谱中的本体。',
+		subsections: {},
+	},
 } as const;
 
 export type Section = keyof typeof SECTIONS;
