@@ -22,6 +22,11 @@ export const SECTIONS = {
 		description: '关于这个网站、学习路线和常用资源。',
 		subsections: {},
 	},
+	'ai-algorithms': {
+		label: 'AI算法与模型训练',
+		description: '机器学习、深度学习算法，以及模型训练与调优。',
+		subsections: {},
+	},
 	hardware: {
 		label: '硬件',
 		description: 'GPU、显存、算力、互联等硬件基础。',
